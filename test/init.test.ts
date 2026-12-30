@@ -117,6 +117,22 @@ test("CHA-30, CHA-35: a new project is complete, and has its own git", async () 
   expect(fs.readdirSync(work)).toEqual(["my-app"]);
 }, 60_000);
 
+test("CHA-39: files that are only about Chasi are left out", async () => {
+  for (const extra of [[], ["--chasi", "4.3.2"]]) {
+    const name = `app${extra.length}`;
+    expect((await init(name, "--yes", "--no-install", ...extra)).code).toBe(0);
+    expect(fs.readdirSync(at(name)).sort()).toEqual([".env", ".git", ".gitignore", "LICENSE", "README.md", "key.mjs", "package.json", "template.env", "test", "version.txt"]);
+    expect(fs.readdirSync(at(name, "test"), { recursive: true }).map((f) => String(f).replaceAll("\\", "/")).sort()).toEqual(["app.test.ts", "tests", "tests/routes.test.ts"]);
+  }
+}, 60_000);
+
+test("CHA-39: files of the user with the same names stay", async () => {
+  fs.mkdirSync(at(".github")); fs.writeFileSync(at(".github", "mine.yml"), "mine");
+  const before = fingerprint(work);
+  expect((await init(".", "--yes", "--no-install")).code).toBe(1);
+  expect(fingerprint(work)).toBe(before);
+});
+
 test("CHA-35: another version of Chasi", async () => {
   expect((await init("app", "--yes", "--no-install", "--chasi", "v4.3.2")).out).toContain("npm install\n  npm run key\n  npm run dev");
   expect(read("app", "version.txt")).toBe("v4.3.2");

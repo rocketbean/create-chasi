@@ -16,9 +16,10 @@ It asks for a description, a version, an author and an email, and Enter takes th
 Then it:
 
 1. downloads the newest release of Chasi into a **new folder** with the name of the project
-2. fills in `package.json`, and makes `.env` from `template.env`
-3. starts an empty git repository, unless the folder is already part of one
-4. installs the packages, and makes the key for logins (`npm run key`)
+2. leaves out what is only about Chasi itself: `CHANGELOG.md`, `.github` and `test/framework`
+3. fills in `package.json`, and makes `.env` from `template.env`
+4. starts an empty git repository, unless the folder is already part of one
+5. installs the packages, and makes the key for logins (`npm run key`)
 
 A folder that has something in it is never changed.
 

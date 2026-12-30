@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1] - 2026-12-30
+
+### Changed
+
+- **A new project no longer gets the files that are only about Chasi:** its own tests in
+  `test/framework`, `CHANGELOG.md` and `.github`. The small example of a test stays. This needs
+  Chasi 4.3.3, because older versions keep their own tests between the example.
+
 ## [1.1.0] - 2026-12-30
 
 **Please update.** In 1.0.9 and older, `init` with the name of a folder that already existed

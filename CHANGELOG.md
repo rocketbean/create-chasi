@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0] - not released yet
+## [1.1.0] - 2026-12-30
 
 **Please update.** In 1.0.9 and older, `init` with the name of a folder that already existed
 deleted the git history of that folder and changed its `package.json`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import Kernel from './commands/kernel.js';
+import { main } from "./cli.js";
 
-let kernel = new Kernel("init");
-kernel.exec();
+// "npm init @rocketbean/chasi-ts my-app" is the same as "chasi init my-app"
+await main(process.argv.slice(2), "init");

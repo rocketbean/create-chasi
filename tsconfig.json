@@ -1,29 +1,19 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
-    "lib": ["DOM", "DOM.Iterable", "ScriptHost", "ESNext"],
-    "typeRoots": ["node_modules/@types", "node_modules/types"],
-    "allowJs": true,
+    "target": "ES2022",
+    "lib": ["ES2023"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "esModuleInterop": true,
     "rootDir": "./src",
     "outDir": "./dist",
-    "removeComments": false,
-    "forceConsistentCasingInFileNames": true,
-    /* Type Checking  */
+    "newLine": "lf",
     "strict": true,
-    "strictNullChecks": false,
-    "noImplicitAny": false,
-    "noImplicitReturns": false,
+    "noUnusedLocals": true,
+    "noImplicitReturns": true,
     "noEmitOnError": true,
+    "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "experimentalDecorators": true,
-    "types": ["node"],
+    "types": ["node"]
   },
-  "exclude": [
-    "dist", 
-    "src/container/**/*.*",
-    "app"
-  ]
+  "include": ["src"]
 }

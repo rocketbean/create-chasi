@@ -1,6 +1,6 @@
 {
   "name": "@rocketbean/create-chasi-ts",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Makes chasi-ts projects, and new files in them",
   "type": "module",
   "main": "dist/init.js",

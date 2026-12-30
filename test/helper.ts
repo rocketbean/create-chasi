@@ -30,7 +30,7 @@ export function fingerprint(folder: string): string {
 /** A small stand-in for the repository of Chasi, so that these tests need no internet. Git is told to go there. */
 export function fakeChasi(folder: string, more: object = {}) {
   const repo = path.join(folder, "chasi-source");
-  fs.mkdirSync(repo);
+  for (const f of ["test/framework", "test/tests", ".github"]) fs.mkdirSync(path.join(repo, f), { recursive: true });
   const write = (name: string, text: string) => fs.writeFileSync(path.join(repo, name), text);
   write("package.json", JSON.stringify({ name: "chasi-ts", version: "4.3.2", chasiVersion: "4.3.2", description: "", type: "module", scripts: { key: "node key.mjs" }, author: "the author of Chasi", email: "chasi@example.com", repository: { url: "chasi" }, ...more }));
   write("key.mjs", 'import fs from "node:fs"; fs.appendFileSync(".env", "oauthkey=secret-of-this-test\\n"); console.log("secret-of-this-test");');
@@ -38,8 +38,10 @@ export function fakeChasi(folder: string, more: object = {}) {
   write("README.md", "Chasi\n");
   write(".gitignore", ".env\nnode_modules\n");
   git(repo, "init", "-q", "-b", "main");
+  for (const f of ["test/app.test.ts", "test/tests/routes.test.ts", ".github/bug_report.md", "CHANGELOG.md", "LICENSE"]) write(f, f);
   const version = (name: string) => { write("version.txt", name); git(repo, "add", "-A"); git(repo, "commit", "-qm", name); };
-  for (const v of ["v4.3.2", "v4.10.0", "v5.0.0-beta.1"]) { version(v); git(repo, "tag", v); }
+  // like the real one, the oldest version has no folder for its own tests yet
+  for (const v of ["v4.3.2", "v4.10.0", "v5.0.0-beta.1"]) { version(v); git(repo, "tag", v); write("test/framework/start.test.ts", "about Chasi"); }
   version("not released yet");
   return { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `url.file://${path.sep === "\\" ? "/" : ""}${repo.replaceAll("\\", "/")}.insteadOf`, GIT_CONFIG_VALUE_0: "https://github.com/rocketbean/chasi-ts.git" };
 }

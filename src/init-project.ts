@@ -9,6 +9,9 @@ const SOURCE = "https://github.com/rocketbean/chasi-ts.git";
 /** What a new repository from GitHub starts with. "chasi init ." keeps these as they are. */
 const KEEPS = [".git", ".gitignore", "readme.md", "license"];
 
+/** These are only about Chasi itself, and say nothing about a new project. Older versions do not have all of them. */
+const ONLY_CHASI = ["test/framework", "CHANGELOG.md", ".github"];
+
 type Options = { yes?: boolean; description?: string; appVersion?: string; author?: string; email?: string; chasi?: string; install: boolean };
 type Answers = { name: string; description: string; version: string; author: string; email: string };
 
@@ -117,6 +120,7 @@ async function findTag(cwd: string, wanted?: string): Promise<string> {
 
 /** Turns the copy of Chasi into the project of the user. */
 function prepare(folder: string, { name, description, version, author, email }: Answers) {
+  for (const name of ONLY_CHASI) fs.rmSync(path.join(folder, name), { recursive: true, force: true });
   const file = path.join(folder, "package.json"), pkg = JSON.parse(fs.readFileSync(file, "utf8"));
   Object.assign(pkg, { name, version, description, author, email });
   // these are about Chasi and not about this project

@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.2] - 2027-01-01
+
+### Fixed
+
+- **`chasi init .` no longer lets the key for logins end up in git.** In a folder with its own
+  `.gitignore`, git did not know that it has to leave out `.env` and `node_modules`. Now the missing
+  lines are added below yours. If git would still keep `.env`, the tool warns you.
+
+  Did you use `chasi init .` before? Run `git ls-files .env`. If it shows `.env`, add `.env` to your
+  `.gitignore` and run `git rm --cached .env`. The old key stays in the history of git, so make a new
+  one: empty the `oauthkey` line in `.env` and run `npm run key`. Everyone then has to sign in again.
+
+### Changed
+
+- **The README** shows `npx chasi create`, which works without installing the tool first, where a new
+  controller gets its route, and which versions of Node.js work.
+
 ## [1.1.1] - 2026-12-30
 
 ### Changed

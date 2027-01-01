@@ -1,8 +1,9 @@
 # create-chasi-ts
 
 Makes [Chasi](https://github.com/rocketbean/chasi-ts) projects, and new files in them.
+Chasi is a TypeScript MVC framework for Node.js, built on Express.
 
-You need Node.js 20.19 or newer, and [git](https://git-scm.com).
+You need [git](https://git-scm.com), and Node.js 20.19, 22.12 or 24, or a newer version of one of these.
 
 ## Make a project
 
@@ -12,7 +13,10 @@ cd my-app
 npm run dev
 ```
 
-It asks for a description, a version, an author and an email, and Enter takes the default.
+Then open the address that it shows, usually `http://localhost:3010`. The logins and the models
+need [MongoDB](https://www.mongodb.com). Without it you see a connection error, and Chasi still starts.
+
+The first command asks for a description, a version, an author and an email, and Enter takes the default.
 Then it:
 
 1. downloads the newest release of Chasi into a **new folder** with the name of the project
@@ -21,7 +25,7 @@ Then it:
 4. starts an empty git repository, unless the folder is already part of one
 5. installs the packages, and makes the key for logins (`npm run key`)
 
-A folder that has something in it is never changed.
+With a name, a folder that has something in it is never changed. Names are in small letters: `my-app`, not `MyApp`.
 
 ### With the `chasi` command
 
@@ -32,6 +36,7 @@ chasi init my-app
 
 `chasi init .` uses the folder where you are. It has to be empty, except for what a new
 repository starts with: `.git`, `.gitignore`, `README.md` and `LICENSE`. Those stay as they are.
+Only your `.gitignore` gets the lines that it misses, below yours, so that git leaves out `.env` with the key for logins.
 
 ### Options
 
@@ -50,11 +55,17 @@ before the options: `npm init @rocketbean/chasi-ts my-app -- --yes`.
 
 ## Make files in a project
 
+In the folder of the project:
+
 ```bash
-chasi create Post -c -m
+npx chasi create Post -c -m
 # created src/container/controllers/PostController.ts
 # created src/container/models/Post.ts
 ```
+
+The methods of a new controller are empty. Fill them in, and give them a route in
+`src/container/http/chasi.ts`: `route.get("/posts", "PostController@list")`. Routes in `api.ts` start
+with `/api` and need a login. In a new middleware, provider or event, a comment says where to add it.
 
 | Option | Makes | File in `src/container` |
 |--------|-------|-------------------------|
@@ -72,7 +83,7 @@ chasi create Post -c -m
 
 ## In scripts
 
-The tool ends with code 0 only when everything worked. Any failure gives code 1, and Ctrl+C
+The tool ends with code 0 only when everything worked. A failure gives code 1, and Ctrl+C
 gives 130. Results go to stdout, and progress and errors to stderr. Set `NO_COLOR=1` for text
 without colours.
 

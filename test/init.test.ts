@@ -122,7 +122,7 @@ test("CHA-39: files that are only about Chasi are left out", async () => {
     const name = `app${extra.length}`;
     expect((await init(name, "--yes", "--no-install", ...extra)).code).toBe(0);
     expect(fs.readdirSync(at(name)).sort()).toEqual([".env", ".git", ".gitignore", "LICENSE", "README.md", "key.mjs", "package.json", "template.env", "test", "version.txt"]);
-    expect(fs.readdirSync(at(name, "test"), { recursive: true }).map((f) => String(f).replaceAll("\\", "/")).sort()).toEqual(["app.test.ts", "tests", "tests/routes.test.ts"]);
+    expect(fs.readdirSync(at(name, "test"), { recursive: true }).map((f) => String(f).replaceAll("\\", "/")).sort()).toEqual([".env.test", "app.test.ts", "tests", "tests/routes.test.ts"]);
   }
 }, 60_000);
 
@@ -162,6 +162,41 @@ test("CHA-34: init . in a new repository from GitHub", async () => {
   expect(JSON.parse(read("package.json")).name).toBe("work");
   expect(fs.readdirSync(work).filter((n) => n.startsWith(".chasi"))).toEqual([]);
   expect(r.out).not.toContain("cd ");
+}, 30_000);
+
+/** What git would keep after "git add .", and what it says about one file. */
+const kept = () => { git(work, "add", "-A"); return git(work, "ls-files").split("\n"); };
+
+test("init . never lets git keep the key for logins, and keeps the lines of the user", async () => {
+  for (const [own, after] of [
+    ["dist", "dist\n\n# Added by chasi init\nnode_modules\n.env\n.env.*\n!test/.env.test\ncerts\n"],
+    ["", "# Added by chasi init\nnode_modules\n.env\n.env.*\n!test/.env.test\ncerts\n"],
+    ["# mine\r\nnode_modules\r\n.env\r\n", "# mine\r\nnode_modules\r\n.env\r\n\r\n# Added by chasi init\r\n.env.*\r\n!test/.env.test\r\ncerts\r\n"],
+    [".env\n!.env\n", ".env\n!.env\n\n# Added by chasi init\nnode_modules\n.env\n.env.*\n!test/.env.test\ncerts\n"],
+    // all there, in another order, and the user wants test/.env.test to be ignored
+    ["certs\n.env.*\n.env\nnode_modules", "certs\n.env.*\n.env\nnode_modules"],
+  ] as const) {
+    drop(work); fs.mkdirSync(work); git(work, "init", "-q"); git(work, "config", "core.autocrlf", "false"); fs.writeFileSync(at(".gitignore"), own);
+    const r = await init(".", "--yes");
+    expect(r.code, r.err).toBe(0);
+    expect(read(".env")).toContain("secret-of-this-test");
+    expect(read(".gitignore")).toBe(after);
+    expect(kept()).not.toContain(".env");
+    expect(kept().includes("test/.env.test")).toBe(own !== after);
+    expect(r.err.includes("your .gitignore")).toBe(own !== after);
+    expect(r.err).not.toContain("Careful");
+  }
+}, 120_000);
+
+test("init . says so when git would still keep the key", async () => {
+  // Windows PowerShell 5 writes this kind of file with >, and git can't read it
+  const own = Buffer.from("\ufeffnode_modules\r\n.env\r\n", "utf16le");
+  fs.writeFileSync(at(".gitignore"), own);
+  const r = await init(".", "--yes", "--no-install");
+  expect(r.code, r.err).toBe(0);
+  expect(fs.readFileSync(at(".gitignore")).equals(own)).toBe(true);
+  expect(r.err).toContain("Careful: git does not ignore .env");
+  expect(readable(r)).toBe(true);
 }, 30_000);
 
 test("an empty folder may be used, and a folder inside a repository gets no second one", async () => {

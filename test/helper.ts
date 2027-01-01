@@ -36,9 +36,9 @@ export function fakeChasi(folder: string, more: object = {}) {
   write("key.mjs", 'import fs from "node:fs"; fs.appendFileSync(".env", "oauthkey=secret-of-this-test\\n"); console.log("secret-of-this-test");');
   write("template.env", "APP_NAME=CHASI\n");
   write("README.md", "Chasi\n");
-  write(".gitignore", ".env\nnode_modules\n");
+  write(".gitignore", "node_modules\n.env\n.env.*\n!test/.env.test\n\n# a note of Chasi\ncerts\n");
   git(repo, "init", "-q", "-b", "main");
-  for (const f of ["test/app.test.ts", "test/tests/routes.test.ts", ".github/bug_report.md", "CHANGELOG.md", "LICENSE"]) write(f, f);
+  for (const f of ["test/app.test.ts", "test/tests/routes.test.ts", "test/.env.test", ".github/bug_report.md", "CHANGELOG.md", "LICENSE"]) write(f, f);
   const version = (name: string) => { write("version.txt", name); git(repo, "add", "-A"); git(repo, "commit", "-qm", name); };
   // like the real one, the oldest version has no folder for its own tests yet
   for (const v of ["v4.3.2", "v4.10.0", "v5.0.0-beta.1"]) { version(v); git(repo, "tag", v); write("test/framework/start.test.ts", "about Chasi"); }

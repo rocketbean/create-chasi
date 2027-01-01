@@ -32,6 +32,7 @@ chasi init my-app
 
 `chasi init .` uses the folder where you are. It has to be empty, except for what a new
 repository starts with: `.git`, `.gitignore`, `README.md` and `LICENSE`. Those stay as they are.
+Only your `.gitignore` gets the lines that it misses, below yours, so that git leaves out `.env` with the key for logins.
 
 ### Options
 

@@ -6,7 +6,7 @@ import { fail, note, onQuit, paint, quit, say, step } from "./output.js";
 import { git, npm } from "./run.js";
 
 const SOURCE = "https://github.com/rocketbean/chasi-ts.git";
-/** What a new repository from GitHub starts with. "chasi init ." keeps these as they are. */
+/** What a new repository from GitHub starts with. "chasi init ." keeps these, and only adds lines to .gitignore. */
 const KEEPS = [".git", ".gitignore", "readme.md", "license"];
 
 /** These are only about Chasi itself, and say nothing about a new project. Older versions do not have all of them. */
@@ -35,7 +35,10 @@ export async function init(given: string | undefined, options: Options) {
     fs.rmSync(path.join(made, ".git"), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     prepare(made, answers);
     check(placeProblem(target, here, path.basename(temp))); // it can have changed while the user was typing
+    const ignore = path.join(made, ".gitignore"), wanted = fs.existsSync(ignore) ? fs.readFileSync(ignore, "utf8") : "";
     await move(made, target);
+    const added = addIgnores(path.join(target, ".gitignore"), wanted);
+    if (added) note(`${paint("green", "done")} Adding ${added} ${added === 1 ? "line" : "lines"} to your .gitignore, so that git leaves out passwords and packages`);
   } finally {
     away();
     done();
@@ -45,6 +48,8 @@ export async function init(given: string | undefined, options: Options) {
   const enter = here ? "" : `cd ${answers.name} && `, hasKey = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8")).scripts?.key !== undefined;
   const inGit = await git(["rev-parse", "--is-inside-work-tree"], target).then(() => true, () => false);
   if (!inGit) await step("Starting a git repository", () => git(["init", "--quiet"], target));
+  // .env gets the key for logins, so ask git itself
+  if (fs.existsSync(path.join(target, ".env")) && !(await git(["check-ignore", "--quiet", "--no-index", ".env"], target).then(() => true, () => false))) note(paint("yellow", "Careful: git does not ignore .env, and that file holds the key for logins. Add .env to .gitignore before you commit"));
   if (options.install) {
     const rest = (e: unknown, commands: string) => { throw fail(`${(e as Error).message}\nThe project is in ${target}, but it is not finished. When this is solved, run: ${enter}${commands}`); };
     await step("Installing packages, this can take a minute", () => npm("install", target)).catch((e) => rest(e, `npm install${hasKey ? " && npm run key" : ""}`));
@@ -135,6 +140,25 @@ async function move(from: string, to: string) {
   if (!fs.existsSync(to)) return rename(from, to);
   const there = new Set(fs.readdirSync(to).map((n) => n.toLowerCase()));
   for (const name of fs.readdirSync(from)) if (!there.has(name.toLowerCase())) await rename(path.join(from, name), path.join(to, name));
+}
+/** Adds what Chasi wants git to leave out below the lines of the user, and says how many lines. */
+function addIgnores(file: string, wanted: string): number {
+  // not through a link, because that file is somewhere else
+  if (!fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return 0;
+  const own = fs.readFileSync(file, "utf8"), lines = (text: string) => text.replace(/^\ufeff/, "").split("\n").map((l) => l.trimEnd());
+  if (own.includes("\0")) return 0; // UTF-16, which git can't read either
+  const has = lines(own), missing: string[] = [];
+  let took = false;
+  for (const line of lines(wanted)) {
+    if (!line || line.startsWith("#")) continue;
+    // "!name" is an exception to the line before it, so it only comes along with that one
+    if (!line.startsWith("!")) took = !has.includes(line) || has.lastIndexOf(`!${line}`) > has.lastIndexOf(line);
+    if (took && !missing.includes(line)) missing.push(line);
+  }
+  if (!missing.length) return 0;
+  const end = own.includes("\r\n") ? "\r\n" : "\n";
+  fs.appendFileSync(file, `${!own ? "" : own.endsWith("\n") ? end : end + end}${["# Added by chasi init", ...missing].join(end)}${end}`);
+  return missing.length;
 }
 /** On Windows, a virus scanner can hold new files for a moment. */
 async function rename(from: string, to: string) {
